@@ -1,6 +1,5 @@
-
 import re
-from rank_bm25 import BM25Okapi
+from rank_bm25 import BM25Plus
 
 
 def tokenize(text: str) -> list[str]:
@@ -54,7 +53,7 @@ def retrieve_relevant_chunks(
     valid_chunks, corpus = zip(*valid_items)
 
     # Build BM25 search index
-    bm25 = BM25Okapi(list(corpus))
+    bm25 = BM25Plus(list(corpus))
 
     # Tokenize user question
     tokenized_query = tokenize(query)
@@ -79,7 +78,7 @@ def retrieve_relevant_chunks(
         score = float(scores[index])
 
         # Ignore chunks with no matching terms
-        if score <= 0:
+        if not set(tokenized_query) & set(corpus[index]):
             continue
 
         result = dict(valid_chunks[index])
